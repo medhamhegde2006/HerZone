@@ -22,6 +22,7 @@ export function getAccessToken() {
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 35000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -43,6 +44,9 @@ api.get = function deduplicatedGet(url, config = undefined) {
 };
 
 api.interceptors.request.use(async (config) => {
+  if (config._retry && config.headers?.Authorization) {
+    return config;
+  }
   const idToken = await getCurrentIdToken(false);
   if (idToken) {
     config.headers.Authorization = `Bearer ${idToken}`;
@@ -102,6 +106,31 @@ api.interceptors.response.use(
       return api(originalRequest);
     }
 
+    const transientStatus = error.response?.status;
+    const isTransientWakeError =
+      !error.response ||
+      transientStatus === 502 ||
+      transientStatus === 503 ||
+      transientStatus === 504;
+    const retryTransientCount = originalRequest?._retryTransientCount || 0;
+    const allowTransientRetry =
+      originalRequest &&
+      isIdempotentGet &&
+      isTransientWakeError &&
+      retryTransientCount < 2 &&
+      (import.meta.env?.MODE !== 'test' || originalRequest._enableTransientRetryInTest === true);
+
+    if (allowTransientRetry) {
+      originalRequest._retryTransientCount = retryTransientCount + 1;
+      const delayMs =
+        originalRequest._retryDelayMsForTest ??
+        Math.min(4000, 1500 * (retryTransientCount + 1));
+      if (delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+      return api(originalRequest);
+    }
+
     return Promise.reject(error);
   }
 );
@@ -126,7 +155,13 @@ export function extractErrorMessage(err, fallback = 'Something went wrong. Pleas
   if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
     return data.errors.map((e) => e.message).join(' ');
   }
-  return data?.message || err?.message || fallback;
+  if (data?.message) {
+    return data.message;
+  }
+  if (!err?.response && err?.message === 'Network Error') {
+    return 'Unable to reach the HerZone server (it may be waking up from free-tier sleep). Please wait a moment and try again.';
+  }
+  return err?.message || fallback;
 }
 
 export default api;
