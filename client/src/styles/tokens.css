@@ -1,0 +1,60 @@
+:root {
+  /* Core Brand & Surface Tokens */
+  --hz-soft-lavender: #F5F0FF;
+  --hz-royal-lavender: #7952B3;
+  --hz-light-purple: #B99AE8;
+  --hz-deep-plum: #35234F;
+  --hz-white: #FFFFFF;
+  --hz-surface-low: #FAF7FF;
+  --hz-emergency-red: #D92D3A;
+  --hz-success-green: #16A36A;
+  --hz-muted-grey: #777386;
+
+  /* Tonal Steps */
+  --hz-primary-20: #401479;
+  --hz-primary-30: #583090;
+  --hz-primary-80: #D7BAFF;
+  --hz-primary-90: #EDDCFF;
+  --hz-primary-95: #F8EDFF;
+  --hz-neutral-80: #C9C4D9;
+  --hz-neutral-90: #E5DFF5;
+  --hz-neutral-95: #F4EEFF;
+  --hz-text-secondary: #605C6E;
+
+  /* Semantic Status Tokens */
+  --hz-error-30: #93001A;
+  --hz-error-90: #FFDAD8;
+  --hz-error-95: #FFEDEB;
+  --hz-success-30: #005232;
+  --hz-success-95: #D1FAE5;
+  --hz-warning: #D97706;
+  --hz-warning-bg: #FEF3C7;
+  --hz-warning-text: #78350F;
+
+  /* Typography */
+  --hz-font-display: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --hz-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --hz-font-mono: 'JetBrains Mono', monospace;
+
+  /* Radii & Shadows */
+  --hz-radius-sm: 8px;
+  --hz-radius-md: 12px;
+  --hz-radius-lg: 16px;
+  --hz-radius-xl: 24px;
+  --hz-radius-full: 9999px;
+  --hz-shadow-card: 0 4px 20px -2px rgba(53, 35, 79, 0.06);
+  --hz-shadow-elevated: 0 12px 32px -4px rgba(53, 35, 79, 0.14);
+  --hz-shadow-sos: 0 10px 28px -4px rgba(217, 45, 58, 0.38);
+
+  /* Layout & Stacking Scale (Root Context) */
+  --hz-sidebar-width: 260px;
+  --hz-header-height: 72px;
+  --hz-max-width: 1280px;
+  --hz-z-map: 10;
+  --hz-z-topbar: 25;
+  --hz-z-dropdown: 35;
+  --hz-z-sidebar-backdrop: 40;
+  --hz-z-sidebar: 45;
+  --hz-z-modal-backdrop: 60;
+  --hz-z-modal: 65;
+}
