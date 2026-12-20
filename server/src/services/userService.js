@@ -313,8 +313,8 @@ async function deleteAccount(uid, dbOverride = null, authOverride = null) {
         .catch(() => {});
     }
     throw new AppError(
-      500,
       'Account deletion did not complete across all collections. Please retry.',
+      500,
       'ACCOUNT_DELETION_PARTIAL_FAILURE',
       {
         stage: 'firestore_cleanup',
@@ -349,8 +349,8 @@ async function deleteAccount(uid, dbOverride = null, authOverride = null) {
             .catch(() => {});
         }
         throw new AppError(
-          500,
           'Personal data was removed, but authentication removal failed. Please retry.',
+          500,
           'ACCOUNT_DELETION_AUTH_FAILED',
           {
             stage: 'firebase_auth_delete',
@@ -392,8 +392,8 @@ async function deleteAccount(uid, dbOverride = null, authOverride = null) {
       .catch(() => {});
 
     throw new AppError(
-      500,
       'Authentication account was deleted, but finalizing root user document removal failed.',
+      500,
       'ACCOUNT_DELETION_PARTIAL_FAILURE',
       {
         stage: 'user_root_delete',

@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const { getConfig } = require('./config/env');
+const { getConfig, normalizeOrigin } = require('./config/env');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { getNotificationProviderStatus } = require('./services/notificationService');
@@ -21,12 +21,28 @@ const mapRoutes = require('./routes/mapRoutes');
 
 function createApp() {
   const app = express();
-  const { frontendUrl } = getConfig();
+  const { corsOrigins } = getConfig();
 
-  app.use(helmet());
+  // Required on Render / Cloudflare reverse proxy so req.ip and express-rate-limit read X-Forwarded-For accurately
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    })
+  );
   app.use(
     cors({
-      origin: frontendUrl,
+      origin(origin, callback) {
+        if (!origin) {
+          return callback(null, true);
+        }
+        const normalized = normalizeOrigin(origin);
+        if (normalized && corsOrigins.includes(normalized)) {
+          return callback(null, normalized);
+        }
+        return callback(null, false);
+      },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'x-herzone-task-secret'],
@@ -37,12 +53,25 @@ function createApp() {
   app.use('/api', apiLimiter);
 
   app.get('/api/health', (_req, res) => {
+    const fbStatus = getFirebaseAdminConfigStatus();
+    const providerStatus = getNotificationProviderStatus();
     res.status(200).json({
       success: true,
       service: 'HerZone API',
       timestamp: new Date().toISOString(),
-      firebaseAdmin: getFirebaseAdminConfigStatus(),
-      providers: getNotificationProviderStatus(),
+      firebaseAdmin: {
+        configured: fbStatus.configured,
+        projectId: fbStatus.projectId,
+      },
+      providers: {
+        inApp: { configured: Boolean(providerStatus.inApp?.configured) },
+        push: { configured: Boolean(providerStatus.push?.configured) },
+        email: { configured: Boolean(providerStatus.email?.configured) },
+        sms: {
+          configured: Boolean(providerStatus.sms?.configured),
+          mode: providerStatus.sms?.mode || 'MANUAL_DEVICE_APP',
+        },
+      },
     });
   });
 

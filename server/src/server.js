@@ -3,7 +3,7 @@ const { validateEnv, getConfig } = require('./config/env');
 const { getFirebaseAdminConfigStatus } = require('./config/firebaseAdmin');
 const { createApp } = require('./app');
 const { clearAllPendingSosTimers } = require('./services/sosService');
-const { recoverOrphanedAccountDeletions } = require('./services/userService');
+const { startSafetyScheduler, stopSafetyScheduler } = require('./services/schedulerService');
 
 async function startServer() {
   validateEnv();
@@ -11,19 +11,18 @@ async function startServer() {
 
   const firebaseStatus = getFirebaseAdminConfigStatus();
   if (firebaseStatus.configured) {
-    recoverOrphanedAccountDeletions().catch((err) => {
-      console.warn('[HerZone Recovery Warning]', err?.message || err);
-    });
+    startSafetyScheduler();
   }
 
   const app = createApp();
   const httpServer = http.createServer(app);
 
   httpServer.listen(port, () => {
-    console.log(`HerZone Firebase Express API running on http://localhost:${port}`);
+    console.log(`HerZone Firebase Express API running on port ${port}`);
   });
 
   const shutdown = async () => {
+    stopSafetyScheduler();
     clearAllPendingSosTimers();
     httpServer.close(() => {
       process.exit(0);
